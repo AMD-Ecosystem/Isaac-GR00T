@@ -76,6 +76,6 @@ getting_started/    # User-facing guides and notebooks
 - **Jetson Orin:** CUDA 12.6 — install via `scripts/deployment/orin/install_deps.sh`, container via `scripts/deployment/orin/Dockerfile`
 - **Jetson Thor:** CUDA 13.0 — install via `scripts/deployment/thor/install_deps.sh`, container via `scripts/deployment/thor/Dockerfile`
 - **DGX Spark:** CUDA 13.0 — install via `scripts/deployment/spark/install_deps.sh`, container via `scripts/deployment/spark/Dockerfile`
-- **AMD GPUs:** ROCm 7.1 — install via `scripts/deployment/rocm/install_deps.sh`, container via `docker/Dockerfile.rocm`
+- **AMD GPUs:** ROCm 7.0 — install via `scripts/deployment/rocm/install_deps.sh`, container via `docker/Dockerfile.rocm`
 
 Each Jetson/Spark platform ships an `activate_*.sh` helper (`scripts/activate_orin.sh`, `scripts/activate_spark.sh`, `scripts/activate_thor.sh`) that exports platform-specific library paths; `scripts/activate_rocm.sh` sets `UV_NO_SYNC=1` so `uv run` keeps the ROCm environment. For dGPU, the standard `source .venv/bin/activate` is sufficient.

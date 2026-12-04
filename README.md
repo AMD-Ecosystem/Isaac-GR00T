@@ -104,7 +104,7 @@ GR00T N1.7 builds on N1.6 with a new VLM backbone and code-level improvements.
 
 **Fine-tuning:** 1 or more GPUs with 40 GB+ VRAM recommended. We recommend H100 or L40 nodes for optimal performance. Other hardware (e.g., A6000) works but may require longer training time. See the [Hardware Recommendation Guide](getting_started/hardware_recommendation.md) for detailed specs.
 
-**CUDA / Python per platform:** dGPU on CUDA 12.8 with Python 3.10; Jetson Orin on CUDA 12.6 with Python 3.10; Jetson Thor and DGX Spark on CUDA 13.0 with Python 3.12; AMD GPUs on ROCm 7.1 with Python 3.10. The per-platform install scripts and Dockerfiles live under `scripts/deployment/`; see the [Deployment & Inference Guide](scripts/deployment/README.md) for the full matrix.
+**CUDA / Python per platform:** dGPU on CUDA 12.8 with Python 3.10; Jetson Orin on CUDA 12.6 with Python 3.10; Jetson Thor and DGX Spark on CUDA 13.0 with Python 3.12; AMD GPUs on ROCm 7.0 with Python 3.10. The per-platform install scripts and Dockerfiles live under `scripts/deployment/`; see the [Deployment & Inference Guide](scripts/deployment/README.md) for the full matrix.
 
 ### Clone the Repository
 
@@ -216,9 +216,9 @@ See the [Orin setup guide](scripts/deployment/README.md#jetson-orin-setup) for D
 </details>
 
 <details>
-<summary><strong>AMD GPUs (ROCm)</strong> (x86_64, ROCm 7.1)</summary>
+<summary><strong>AMD GPUs (ROCm)</strong> (x86_64, ROCm 7.0)</summary>
 
-Requires the amdgpu driver; PyTorch's ROCm wheels bundle the ROCm runtime. The installer uses the dependency stack in `scripts/deployment/rocm/` (PyTorch 2.10.0 for ROCm 7.1) and installs FFmpeg:
+Requires the amdgpu driver; PyTorch's ROCm wheels bundle the ROCm runtime. The installer uses the dependency stack in `scripts/deployment/rocm/` (PyTorch 2.10.0 for ROCm 7.0) and installs FFmpeg:
 
 ```bash
 bash scripts/deployment/rocm/install_deps.sh

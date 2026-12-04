@@ -17,7 +17,7 @@ Run inference with PyTorch or TensorRT acceleration for the GR00T N1.7 policy.
 | **[Jetson Thor](https://developer.nvidia.com/embedded/jetson)** | [Jetson Thor Setup](#jetson-thor-setup) (Docker or bare metal) |
 | **[DGX Spark](https://developer.nvidia.com/dgx-spark)** | [DGX Spark Setup](#dgx-spark-setup) (Docker or bare metal) |
 | **[Jetson Orin](https://developer.nvidia.com/embedded/jetson)** | [Jetson Orin Setup](#jetson-orin-setup) (Docker or bare metal) |
-| **AMD GPUs** (ROCm 7.1, x86_64) | [AMD GPU Setup](#amd-gpu-setup-rocm) (Docker or bare metal; PyTorch inference only) |
+| **AMD GPUs** (ROCm 7.0, x86_64) | [AMD GPU Setup](#amd-gpu-setup-rocm) (Docker or bare metal; PyTorch inference only) |
 
 - dGPU local environment: use the installation commands below, then use the PyTorch or TensorRT commands in this guide
 - Thor Docker or bare metal: skip to [Jetson Thor Setup](#jetson-thor-setup)
@@ -485,7 +485,7 @@ and `torch.compile` need on Orin.
 
 ### AMD GPU Setup (ROCm)
 
-AMD GPUs use PyTorch's ROCm 7.1 wheels (PyTorch 2.10.0, Python 3.10) from the dependency stack in `scripts/deployment/rocm/`. TensorRT is not available on ROCm, so the TensorRT sections above do not apply; use the [PyTorch inference](#quick-start-pytorch-inference) commands (`standalone_inference_script.py` with the default PyTorch mode, and `benchmark_inference.py` for eager and `torch.compile`).
+AMD GPUs use PyTorch's ROCm 7.0 wheels (PyTorch 2.10.0, Python 3.10) from the dependency stack in `scripts/deployment/rocm/`. TensorRT is not available on ROCm, so the TensorRT sections above do not apply; use the [PyTorch inference](#quick-start-pytorch-inference) commands (`standalone_inference_script.py` with the default PyTorch mode, and `benchmark_inference.py` for eager and `torch.compile`).
 
 <details>
 <summary><strong>Docker</strong></summary>

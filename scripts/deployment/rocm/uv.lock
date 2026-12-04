@@ -755,11 +755,11 @@ requires-dist = [
     { name = "scipy", specifier = "==1.15.3" },
     { name = "setuptools" },
     { name = "termcolor", specifier = "==3.2.0" },
-    { name = "torch", specifier = "==2.10.0", index = "https://download.pytorch.org/whl/rocm7.1" },
+    { name = "torch", specifier = "==2.10.0", index = "https://download.pytorch.org/whl/rocm7.0" },
     { name = "torchcodec", specifier = "==0.10.0" },
-    { name = "torchvision", specifier = "==0.25.0", index = "https://download.pytorch.org/whl/rocm7.1" },
+    { name = "torchvision", specifier = "==0.25.0", index = "https://download.pytorch.org/whl/rocm7.0" },
     { name = "transformers", specifier = "==4.57.3" },
-    { name = "triton-rocm", index = "https://download.pytorch.org/whl/rocm7.1" },
+    { name = "triton-rocm", index = "https://download.pytorch.org/whl/rocm7.0" },
     { name = "tyro", specifier = "==0.9.17" },
     { name = "wandb", specifier = "==0.23.0" },
 ]
@@ -2047,8 +2047,8 @@ wheels = [
 
 [[package]]
 name = "torch"
-version = "2.10.0+rocm7.1"
-source = { registry = "https://download.pytorch.org/whl/rocm7.1" }
+version = "2.10.0+rocm7.0"
+source = { registry = "https://download.pytorch.org/whl/rocm7.0" }
 dependencies = [
     { name = "filelock" },
     { name = "fsspec" },
@@ -2059,7 +2059,7 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://download-r2.pytorch.org/whl/rocm7.1/torch-2.10.0%2Brocm7.1-cp310-cp310-manylinux_2_28_x86_64.whl", hash = "sha256:5e4b4b1c576dc5f8a8257a97cc9d5f65ae407fcd0bf6f31def545c026508f631", upload-time = "2026-01-26T16:45:10Z" },
+    { url = "https://download-r2.pytorch.org/whl/rocm7.0/torch-2.10.0%2Brocm7.0-cp310-cp310-manylinux_2_28_x86_64.whl", hash = "sha256:d5bc9daea8fe8ce8b3cf43b7ea09bcc9bb42a1a3eed8abcf5eb6109f41acc0f2", upload-time = "2026-01-26T16:18:26Z" },
 ]
 
 [[package]]
@@ -2074,15 +2074,15 @@ wheels = [
 
 [[package]]
 name = "torchvision"
-version = "0.25.0+rocm7.1"
-source = { registry = "https://download.pytorch.org/whl/rocm7.1" }
+version = "0.25.0+rocm7.0"
+source = { registry = "https://download.pytorch.org/whl/rocm7.0" }
 dependencies = [
     { name = "numpy" },
     { name = "pillow" },
     { name = "torch" },
 ]
 wheels = [
-    { url = "https://download-r2.pytorch.org/whl/rocm7.1/torchvision-0.25.0%2Brocm7.1-cp310-cp310-manylinux_2_28_x86_64.whl", hash = "sha256:53f43d42aea0cc1ed6521b8b512ce2a5cf5e92037fdf59b39833f0862ad03c40", upload-time = "2026-01-20T18:32:56Z" },
+    { url = "https://download-r2.pytorch.org/whl/rocm7.0/torchvision-0.25.0%2Brocm7.0-cp310-cp310-manylinux_2_28_x86_64.whl", hash = "sha256:6a49fea511b0d1ab0ecc7aa8c088dbc962b239af893c922b387db33e80dc11ef", upload-time = "2026-01-20T18:32:56Z" },
 ]
 
 [[package]]
@@ -2130,7 +2130,7 @@ wheels = [
 [[package]]
 name = "triton-rocm"
 version = "3.6.0"
-source = { registry = "https://download.pytorch.org/whl/rocm7.1" }
+source = { registry = "https://download.pytorch.org/whl/rocm7.0" }
 wheels = [
     { url = "https://download-r2.pytorch.org/whl/triton_rocm-3.6.0-cp310-cp310-linux_x86_64.whl", upload-time = "2026-01-20T18:39:31Z" },
 ]

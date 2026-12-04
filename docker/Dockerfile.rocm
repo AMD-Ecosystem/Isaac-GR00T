@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# GR00T Docker image for AMD GPUs (x86_64, ROCm 7.1)
+# GR00T Docker image for AMD GPUs (x86_64, ROCm 7.0)
 #
 # Dependencies come from scripts/deployment/rocm/ (PyTorch ROCm wheels); the
 # repo-root pyproject.toml / uv.lock (CUDA) are not used.
@@ -14,7 +14,7 @@
 #   docker run -it --rm --device=/dev/kfd --device=/dev/dri --group-add video \
 #       --ipc=host gr00t-rocm
 
-FROM rocm/dev-ubuntu-22.04:7.1
+FROM rocm/dev-ubuntu-22.04:7.0
 
 SHELL ["/bin/bash", "-c"]
 

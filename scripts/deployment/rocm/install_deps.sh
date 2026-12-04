@@ -1,5 +1,5 @@
 #!/bin/bash
-# install_deps.sh — One-time install of GR00T deps on AMD GPUs (x86_64, ROCm 7.1, Python 3.10)
+# install_deps.sh — One-time install of GR00T deps on AMD GPUs (x86_64, ROCm 7.0, Python 3.10)
 # Requires an AMD GPU with the amdgpu driver installed; PyTorch's ROCm wheels bundle
 # the ROCm runtime libraries.
 # Used by both bare metal and docker/Dockerfile.rocm.
