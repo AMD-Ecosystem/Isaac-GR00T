@@ -504,20 +504,46 @@ def has_rt_core_gpu() -> bool:
                 return True
     except Exception:
         pass
+    return has_amd_ray_accelerator_gpu()
+
+
+# AMD GPUs from RDNA2 (gfx1030) on have ray accelerators; CDNA (gfx9xx) does not.
+_AMD_MIN_RT_GFX_TARGET_VERSION = 100300
+
+
+def has_amd_ray_accelerator_gpu() -> bool:
+    """Return True if any AMD GPU in the KFD topology has ray accelerators."""
+    nodes = pathlib.Path("/sys/class/kfd/kfd/topology/nodes")
+    for properties in nodes.glob("*/properties") if nodes.is_dir() else []:
+        try:
+            for line in properties.read_text().splitlines():
+                key, _, value = line.partition(" ")
+                if key == "gfx_target_version" and int(value) >= _AMD_MIN_RT_GFX_TARGET_VERSION:
+                    return True
+        except (OSError, ValueError):
+            continue
     return False
 
 
 def find_nvidia_egl_vendor_file() -> pathlib.Path:
-    """Return the first NVIDIA EGL vendor JSON file found, or raise FileNotFoundError."""
-    for vendor_dir in EGL_VENDOR_DIRS:
-        for candidate in vendor_dir.glob("*nvidia*.json") if vendor_dir.is_dir() else []:
-            return candidate
+    """Return the EGL vendor JSON file robosuite will use, or raise FileNotFoundError.
+
+    Honors ``__EGL_VENDOR_LIBRARY_FILENAMES``, then prefers the NVIDIA vendor file
+    and falls back to Mesa's (AMD GPUs, or Mesa's software renderer).
+    """
+    for filename in os.environ.get("__EGL_VENDOR_LIBRARY_FILENAMES", "").split(":"):
+        if filename and pathlib.Path(filename).is_file():
+            return pathlib.Path(filename)
+    for pattern in ("*nvidia*.json", "*mesa*.json"):
+        for vendor_dir in EGL_VENDOR_DIRS:
+            for candidate in vendor_dir.glob(pattern) if vendor_dir.is_dir() else []:
+                return candidate
     searched = ", ".join(str(d) for d in EGL_VENDOR_DIRS)
     raise FileNotFoundError(
-        f"NVIDIA EGL vendor file not found (searched: {searched}). "
-        "robosuite requires EGL_PLATFORM_DEVICE_EXT which is only provided by the "
-        "NVIDIA EGL implementation. Install the NVIDIA GL/EGL packages or run on a "
-        "host with the full NVIDIA driver stack."
+        f"NVIDIA or Mesa EGL vendor file not found (searched: {searched}). "
+        "robosuite requires EGL_PLATFORM_DEVICE_EXT, which the NVIDIA and Mesa EGL "
+        "implementations provide. Install the NVIDIA GL/EGL packages, or Mesa's EGL "
+        "(libegl-mesa0) on other GPUs."
     )
 
 

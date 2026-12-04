@@ -227,7 +227,7 @@ def _prepare_libero_dataset(blocks: list, env: dict[str, str]) -> None:
 def test_libero_readme_workflow_executes_via_subprocess() -> None:
     """Run the LIBERO README finetune (libero_spatial) then server+client eval."""
 
-    print(f"[egl] NVIDIA EGL vendor file: {find_nvidia_egl_vendor_file()}", flush=True)
+    print(f"[egl] EGL vendor file: {find_nvidia_egl_vendor_file()}", flush=True)
 
     env = {**os.environ, "MUJOCO_GL": "egl", "PYOPENGL_PLATFORM": "egl"}
     blocks = extract_code_blocks(README)
