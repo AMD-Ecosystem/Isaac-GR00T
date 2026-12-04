@@ -25,6 +25,7 @@ from omegaconf import OmegaConf
 import torch
 import torch.distributed as dist
 from transformers import TrainingArguments, set_seed
+from transformers.utils import is_torch_tf32_available
 import wandb
 
 from gr00t.configs.base_config import Config
@@ -205,6 +206,12 @@ def run(config: Config):
     else:
         per_device_train_batch_size = config.training.batch_size
 
+    # TF32 is an NVIDIA Ampere+ feature; transformers rejects tf32=True on other GPUs.
+    tf32 = config.training.tf32
+    if tf32 and not is_torch_tf32_available():
+        warnings.warn("tf32 is not supported on this GPU; training without it.")
+        tf32 = False
+
     # Create training arguments
     training_args = TrainingArguments(
         output_dir=str(output_dir),
@@ -223,7 +230,7 @@ def run(config: Config):
         save_only_model=config.training.save_only_model,
         fp16=config.training.fp16,
         bf16=config.training.bf16,
-        tf32=config.training.tf32,
+        tf32=tf32,
         gradient_checkpointing=config.training.gradient_checkpointing,
         optim=config.training.optim,
         dataloader_num_workers=config.training.dataloader_num_workers,
