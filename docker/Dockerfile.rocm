@@ -1,0 +1,61 @@
+# syntax=docker/dockerfile:1
+# GR00T Docker image for AMD GPUs (x86_64, ROCm 7.1)
+#
+# Dependencies come from scripts/deployment/rocm/ (PyTorch ROCm wheels); the
+# repo-root pyproject.toml / uv.lock (CUDA) are not used.
+#
+# Build:
+#   docker build -f docker/Dockerfile.rocm -t gr00t-rocm .
+#   # optional flash-attn (MI200/MI300/MI350), built for one GPU target:
+#   docker build -f docker/Dockerfile.rocm --build-arg GR00T_ROCM_FLASH_ATTN=1 \
+#       --build-arg GPU_ARCHS=gfx942 -t gr00t-rocm .
+#
+# Run:
+#   docker run -it --rm --device=/dev/kfd --device=/dev/dri --group-add video \
+#       --ipc=host gr00t-rocm
+
+FROM rocm/dev-ubuntu-22.04:7.1
+
+SHELL ["/bin/bash", "-c"]
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# System dependencies; Mesa provides EGL (MuJoCo) and Vulkan (SAPIEN) on AMD GPUs
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked <<EOF
+set -e
+apt-get update
+apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    git-lfs \
+    curl \
+    python3.10 \
+    python3.10-venv \
+    python3.10-dev \
+    python-is-python3 \
+    ffmpeg \
+    libaio-dev \
+    libegl1 \
+    libegl-mesa0 \
+    libgl1-mesa-dri \
+    mesa-vulkan-drivers
+curl -LsSf https://astral.sh/uv/0.8.14/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+EOF
+
+WORKDIR /workspace
+COPY . .
+
+ARG GR00T_ROCM_FLASH_ATTN=0
+ARG GPU_ARCHS=
+ENV UV_PROJECT_ENVIRONMENT=/workspace/.venv
+RUN GR00T_ROCM_FLASH_ATTN="${GR00T_ROCM_FLASH_ATTN}" GPU_ARCHS="${GPU_ARCHS}" \
+    UV_HTTP_TIMEOUT=300 bash scripts/deployment/rocm/install_deps.sh
+
+ENV PATH="/workspace/.venv/bin:${PATH}" \
+    VIRTUAL_ENV="/workspace/.venv" \
+    UV_NO_SYNC=1 \
+    MUJOCO_GL="egl" \
+    PYOPENGL_PLATFORM="egl"
+
+CMD ["/bin/bash"]

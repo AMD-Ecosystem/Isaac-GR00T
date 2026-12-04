@@ -37,6 +37,19 @@ docker run -it --rm --gpus all \
     gr00t bash -c "uv pip install -e . && bash"
 ```
 
+## AMD GPU Container (ROCm)
+
+The `gr00t-rocm` image is built from `docker/Dockerfile.rocm` (`rocm/dev-ubuntu-22.04:7.1` base) and installs the ROCm dependencies from `scripts/deployment/rocm/`. It needs the amdgpu driver on the host instead of the NVIDIA Container Toolkit:
+
+```bash
+bash docker/build.sh --profile=rocm
+docker run -it --rm --device=/dev/kfd --device=/dev/dri --group-add video \
+    --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
+    gr00t-rocm
+```
+
+To include flash-attn (MI200/MI300/MI350), pass `--build-arg GR00T_ROCM_FLASH_ATTN=1 --build-arg GPU_ARCHS=<gfx90a|gfx942|gfx950>`. See the [AMD GPU section](../README.md#set-up-the-environment) of the main README for details.
+
 ## Edge Device Containers
 
 ### Thor Container (Jetson Thor / CUDA 13)

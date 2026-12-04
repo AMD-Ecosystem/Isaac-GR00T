@@ -37,6 +37,13 @@ elif [ "$profile" = "spark" ]; then
         -f "$REPO_ROOT/scripts/deployment/spark/Dockerfile" \
         -t "$image_name" "$REPO_ROOT" \
         && echo "Image $image_name BUILT SUCCESSFULLY"
+elif [ "$profile" = "rocm" ]; then
+    image_name="gr00t-rocm"
+    docker build "${docker_args[@]}" \
+        --network host \
+        -f "$DIR/Dockerfile.rocm" \
+        -t "$image_name" "$REPO_ROOT" \
+        && echo "Image $image_name BUILT SUCCESSFULLY"
 elif [ "$profile" = "orin" ]; then
     image_name="gr00t-orin"
     docker build "${docker_args[@]}" \

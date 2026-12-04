@@ -104,7 +104,7 @@ GR00T N1.7 builds on N1.6 with a new VLM backbone and code-level improvements.
 
 **Fine-tuning:** 1 or more GPUs with 40 GB+ VRAM recommended. We recommend H100 or L40 nodes for optimal performance. Other hardware (e.g., A6000) works but may require longer training time. See the [Hardware Recommendation Guide](getting_started/hardware_recommendation.md) for detailed specs.
 
-**CUDA / Python per platform:** dGPU on CUDA 12.8 with Python 3.10; Jetson Orin on CUDA 12.6 with Python 3.10; Jetson Thor and DGX Spark on CUDA 13.0 with Python 3.12. The per-platform install scripts and Dockerfiles live under `scripts/deployment/`; see the [Deployment & Inference Guide](scripts/deployment/README.md) for the full matrix.
+**CUDA / Python per platform:** dGPU on CUDA 12.8 with Python 3.10; Jetson Orin on CUDA 12.6 with Python 3.10; Jetson Thor and DGX Spark on CUDA 13.0 with Python 3.12; AMD GPUs on ROCm 7.1 with Python 3.10. The per-platform install scripts and Dockerfiles live under `scripts/deployment/`; see the [Deployment & Inference Guide](scripts/deployment/README.md) for the full matrix.
 
 ### Clone the Repository
 
@@ -213,6 +213,26 @@ source scripts/activate_orin.sh
 ```
 
 See the [Orin setup guide](scripts/deployment/README.md#jetson-orin-setup) for Docker and bare metal details.
+</details>
+
+<details>
+<summary><strong>AMD GPUs (ROCm)</strong> (x86_64, ROCm 7.1)</summary>
+
+Requires the amdgpu driver; PyTorch's ROCm wheels bundle the ROCm runtime. The installer uses the dependency stack in `scripts/deployment/rocm/` (PyTorch 2.10.0 for ROCm 7.1) and installs FFmpeg:
+
+```bash
+bash scripts/deployment/rocm/install_deps.sh
+source .venv/bin/activate
+source scripts/activate_rocm.sh
+```
+
+`activate_rocm.sh` sets `UV_NO_SYNC=1`, so the `uv run` commands in this README use the ROCm environment instead of syncing the repo-root (CUDA) lock over it.
+
+- **Attention:** the VLM backbone uses PyTorch SDPA by default. To build flash-attn's ROCm backend for MI200/MI300/MI350 (gfx90a, gfx942, gfx950; needs a ROCm toolkit with `hipcc` under `ROCM_HOME` or `/opt/rocm`), run `GR00T_ROCM_FLASH_ATTN=1 bash scripts/deployment/rocm/install_deps.sh`.
+- **TensorRT** is not available on ROCm; use the PyTorch inference paths (eager or `torch.compile`).
+- **Simulation:** LIBERO (MuJoCo/EGL) and SimplerEnv (SAPIEN/Vulkan) render through Mesa; install `libegl-mesa0` and `mesa-vulkan-drivers`.
+
+See the [AMD GPU setup guide](scripts/deployment/README.md#amd-gpu-setup-rocm) and the [Docker Setup Guide](docker/README.md#amd-gpu-container-rocm) for the container.
 </details>
 
 For a containerized setup that avoids system-level dependency conflicts, see our [Docker Setup Guide](docker/README.md).

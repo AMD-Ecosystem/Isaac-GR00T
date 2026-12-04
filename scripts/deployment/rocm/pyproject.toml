@@ -1,0 +1,128 @@
+# ROCm platform pyproject.toml — AMD GPUs (x86_64, ROCm 7.1, Python 3.10)
+# This is a self-contained config with no platform markers needed.
+# Non-hardware pins match the repo-root pyproject.toml; torch, torchvision and
+# torchcodec match the Spark/Thor manifests (torch 2.10.0, torchcodec 0.10.0).
+# No flash-attn (the backbone uses PyTorch SDPA unless flash-attn is installed;
+# see install_deps.sh) and no TensorRT (not available on ROCm).
+
+[build-system]
+requires = ["setuptools>=67", "wheel", "pip"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gr00t"
+version = "0.1.0"
+requires-python = "==3.10.*"
+dependencies = [
+    "albumentations==1.4.18",
+    "huggingface-hub[cli]",
+    "opencv-python-headless>=4.5,<4.13",
+    "av==16.1.0",
+    "diffusers==0.35.1",
+    "dm-tree",
+    "lmdb==1.7.5",
+    "msgpack==1.1.0",
+    "msgpack-numpy==0.4.8",
+    "pandas==2.2.3",
+    "peft==0.17.1",
+    "termcolor==3.2.0",
+    "torch==2.10.0",
+    "torchvision==0.25.0",
+    "triton-rocm",
+    # The CUDA torch/triton wheels pull setuptools in; the ROCm ones do not, and
+    # deepspeed (via torch.utils.cpp_extension) needs it at import time.
+    "setuptools",
+    "transformers==4.57.3",
+    "tyro==0.9.17",
+    "click==8.1.8",
+    "datasets==3.6.0",
+    "cryptography==42.0.8",
+    "einops==0.8.1",
+    "gitpython==3.1.46",
+    "jsonlines==4.0.0",
+    "gymnasium==1.2.2",
+    "matplotlib==3.10.1",
+    "numpy==1.26.4",
+    "omegaconf==2.3.0",
+    "scipy==1.15.3",
+    "torchcodec==0.10.0",
+    "wandb==0.23.0",
+    "pyzmq==27.0.1",
+    "deepspeed==0.17.6",
+    "onnx>=1.20.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "boto3",
+    "ruff",
+    "ipython",
+    "pytest",
+    "pytest-timeout",
+    "build",
+    "pre-commit",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gr00t*"]
+
+[tool.uv]
+required-environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-rocm7.1" }]
+torchvision = [{ index = "pytorch-rocm7.1" }]
+triton-rocm = [{ index = "pytorch-rocm7.1" }]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+addopts = "--import-mode=importlib"
+markers = [
+    "gpu: tests that require a GPU",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["gr00t"]
+exclude = [
+    "__pycache__",
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".vscode",
+    ".venv",
+    "dist",
+    "logs",
+    "*.ipynb",
+    "external_dependencies",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+case-sensitive = false
+combine-as-imports = true
+force-sort-within-sections = true
+force-wrap-aliases = false
+split-on-trailing-comma = false
+lines-after-imports = 2
+section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
+
+[[tool.uv.index]]
+name = "pytorch-rocm7.1"
+url = "https://download.pytorch.org/whl/rocm7.1"
+explicit = true
