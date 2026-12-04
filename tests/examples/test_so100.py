@@ -112,8 +112,11 @@ def test_so100_readme_workflow_executes_via_subprocess() -> None:
         # Step 1: Convert dataset (README: Handling the dataset)
         # The lerobot_conversion sub-project has its own dependencies (different
         # numpy/pyarrow versions).  Remove UV_PROJECT_ENVIRONMENT so uv creates
-        # an isolated venv for it instead of contaminating the main one.
-        convert_env = {k: v for k, v in env.items() if k != "UV_PROJECT_ENVIRONMENT"}
+        # an isolated venv for it instead of contaminating the main one, and
+        # UV_NO_SYNC so uv installs the sub-project's dependencies into it.
+        convert_env = {
+            k: v for k, v in env.items() if k not in ("UV_PROJECT_ENVIRONMENT", "UV_NO_SYNC")
+        }
         with timed("step 1: dataset conversion"):
             _prepare_so100_dataset(
                 find_block(blocks, "convert_v3_to_v2.py", language="bash").code,

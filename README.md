@@ -226,7 +226,7 @@ source .venv/bin/activate
 source scripts/activate_rocm.sh
 ```
 
-`activate_rocm.sh` sets `UV_NO_SYNC=1`, so the `uv run` commands in this README use the ROCm environment instead of syncing the repo-root (CUDA) lock over it.
+`activate_rocm.sh` sets `UV_NO_SYNC=1`, so the `uv run` commands in this README use the ROCm environment instead of syncing the repo-root (CUDA) lock over it. The exception is the `scripts/lerobot_conversion` sub-project (used by the [SO100 example](examples/SO100/README.md)), which has its own environment and needs `UV_NO_SYNC` unset so that uv installs its dependencies: `env -u UV_NO_SYNC uv run --project scripts/lerobot_conversion ...`.
 
 - **Attention:** the VLM backbone uses PyTorch SDPA by default. To build flash-attn's ROCm backend for MI200/MI300/MI350 (gfx90a, gfx942, gfx950; needs a ROCm toolkit with `hipcc` under `ROCM_HOME` or `/opt/rocm`), run `GR00T_ROCM_FLASH_ATTN=1 bash scripts/deployment/rocm/install_deps.sh`.
 - **TensorRT** is not available on ROCm; use the PyTorch inference paths (eager or `torch.compile`).
