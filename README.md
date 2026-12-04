@@ -230,7 +230,7 @@ source scripts/activate_rocm.sh
 
 - **Attention:** the VLM backbone uses PyTorch SDPA by default. To build flash-attn's ROCm backend for MI200/MI300/MI350 (gfx90a, gfx942, gfx950; needs a ROCm toolkit with `hipcc` under `ROCM_HOME` or `/opt/rocm`), run `GR00T_ROCM_FLASH_ATTN=1 bash scripts/deployment/rocm/install_deps.sh`.
 - **TensorRT** is not available on ROCm; use the PyTorch inference paths (eager or `torch.compile`).
-- **Simulation:** LIBERO (MuJoCo/EGL) and SimplerEnv (SAPIEN/Vulkan) render through Mesa; install `libegl-mesa0` and `mesa-vulkan-drivers`.
+- **Simulation:** LIBERO (MuJoCo/EGL) and SimplerEnv (SAPIEN/Vulkan) use Mesa; install `libegl1 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers` (the ROCm Dockerfile installs the same packages). GPU rendering needs a Radeon GPU. Instinct GPUs have no graphics pipeline, so EGL there can only use Mesa's software device, and MuJoCo does not select it by default: it picks a GPU EGL device, which fails with `can't create a graphics context on a compute chip`.
 
 See the [AMD GPU setup guide](scripts/deployment/README.md#amd-gpu-setup-rocm) and the [Docker Setup Guide](docker/README.md#amd-gpu-container-rocm) for the container.
 </details>
