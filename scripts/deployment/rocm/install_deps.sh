@@ -1,15 +1,18 @@
 #!/bin/bash
-# install_deps.sh — One-time install of GR00T deps on AMD GPUs (x86_64, ROCm 7.0, Python 3.10)
-# Requires an AMD GPU with the amdgpu driver installed; PyTorch's ROCm wheels bundle
-# the ROCm runtime libraries.
+# install_deps.sh — One-time install of GR00T deps on AMD GPUs (x86_64, ROCm 10.2, Python 3.12)
+# Requires an AMD GPU with the amdgpu driver installed; the ROCm runtime libraries
+# come from AMD's Python packages.
+# PyTorch's GPU code is installed for the GPUs found on this host; set GPU_ARCHS
+# (e.g. gfx942, or "gfx942 gfx1100") to choose the architectures instead, as
+# docker/Dockerfile.rocm does.
 # Used by both bare metal and docker/Dockerfile.rocm.
 # After install, use `source scripts/activate_rocm.sh` in each new shell.
 #
 # Optional: GR00T_ROCM_FLASH_ATTN=1 also builds flash-attn's ROCm (Composable
 # Kernel) backend for the detected GPU. It needs a ROCm toolkit with hipcc
 # (ROCM_HOME, default /opt/rocm) and supports MI200/MI300/MI350 (gfx90a, gfx942,
-# gfx950; set GPU_ARCHS to build for one without a GPU present). Without it the
-# VLM backbone uses PyTorch SDPA.
+# gfx950; GPU_ARCHS must then name one architecture). Without it the VLM backbone
+# uses PyTorch SDPA.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -58,8 +61,30 @@ fi
 # Respect a pre-set UV_PROJECT_ENVIRONMENT (docker/Dockerfile.rocm);
 # fall back to $REPO_ROOT/.venv on bare metal.
 export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$REPO_ROOT/.venv}"
-echo "Running uv sync with the ROCm pyproject at $SCRIPT_DIR (venv: $UV_PROJECT_ENVIRONMENT)..."
-uv sync --project "$SCRIPT_DIR" --no-install-project --extra dev
+
+# One extra per GPU architecture (see the ROCm pyproject); without GPU_ARCHS,
+# read the architectures of the GPUs from the amdgpu driver's KFD topology.
+ROCM_GPU_ARCHS="${GPU_ARCHS:-}"
+if [ -z "$ROCM_GPU_ARCHS" ]; then
+    ROCM_GPU_ARCHS=$(awk '$1 == "gfx_target_version" && $2 > 0 {
+            printf "gfx%d%d%x\n", int($2 / 10000), int($2 / 100) % 100, $2 % 100
+        }' /sys/class/kfd/kfd/topology/nodes/*/properties 2>/dev/null | sort -u | paste -sd ' ' - || true)
+fi
+if [ -z "${ROCM_GPU_ARCHS// /}" ]; then
+    echo "ERROR: no AMD GPU found; set GPU_ARCHS to the GPU architecture (e.g. GPU_ARCHS=gfx942)."
+    exit 1
+fi
+GPU_EXTRAS=()
+for arch in ${ROCM_GPU_ARCHS//[,;]/ }; do
+    if ! grep -q "^$arch = " "$SCRIPT_DIR/pyproject.toml"; then
+        echo "ERROR: no ROCm PyTorch packages for $arch in $SCRIPT_DIR/pyproject.toml."
+        exit 1
+    fi
+    GPU_EXTRAS+=(--extra "$arch")
+done
+
+echo "Running uv sync with the ROCm pyproject at $SCRIPT_DIR for ${ROCM_GPU_ARCHS} (venv: $UV_PROJECT_ENVIRONMENT)..."
+uv sync --project "$SCRIPT_DIR" --no-install-project --extra dev "${GPU_EXTRAS[@]}"
 
 VENV_PYTHON="$UV_PROJECT_ENVIRONMENT/bin/python"
 

@@ -1,7 +1,9 @@
-# ROCm platform pyproject.toml — AMD GPUs (x86_64, ROCm 7.0, Python 3.10)
+# ROCm platform pyproject.toml — AMD GPUs (x86_64, ROCm 10.2, Python 3.12)
 # This is a self-contained config with no platform markers needed.
-# Non-hardware pins match the repo-root pyproject.toml; torch, torchvision and
-# torchcodec match the Spark/Thor manifests (torch 2.10.0, torchcodec 0.10.0).
+# Non-hardware pins match the repo-root pyproject.toml; Python 3.12 matches the
+# Spark manifest. torch, torchvision and triton come from AMD's ROCm 10.2 index,
+# whose torch keeps its GPU code in per-architecture packages: install with one
+# GPU extra (e.g. --extra gfx942), which install_deps.sh picks for the local GPU.
 # No flash-attn (the backbone uses PyTorch SDPA unless flash-attn is installed;
 # see install_deps.sh) and no TensorRT (not available on ROCm).
 
@@ -12,7 +14,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gr00t"
 version = "0.1.0"
-requires-python = "==3.10.*"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "albumentations==1.4.18",
     "huggingface-hub[cli]",
@@ -26,11 +28,16 @@ dependencies = [
     "pandas==2.2.3",
     "peft==0.17.1",
     "termcolor==3.2.0",
-    "torch==2.10.0",
-    "torchvision==0.25.0",
-    "triton-rocm",
-    # The CUDA torch/triton wheels pull setuptools in; the ROCm ones do not, and
-    # deepspeed (via torch.utils.cpp_extension) needs it at import time.
+    "torch==2.15.0+rocm10.2.0",
+    "torchvision==0.29.2+rocm10.2.0",
+    "triton",
+    # ROCm 10.2 runtime libraries that torch depends on, listed so that they
+    # resolve from AMD's index (uv applies index sources to direct dependencies).
+    "rocm[libraries]==10.2.0",
+    "rocm-sdk-core==10.2.0",
+    "rocm-sdk-libraries==10.2.0",
+    "rocm-bootstrap",
+    # deepspeed (via torch.utils.cpp_extension) needs setuptools at import time.
     "setuptools",
     "transformers==4.57.3",
     "tyro==0.9.17",
@@ -45,7 +52,9 @@ dependencies = [
     "numpy==1.26.4",
     "omegaconf==2.3.0",
     "scipy==1.15.3",
-    "torchcodec==0.10.0",
+    # The last PyPI torchcodec without CUDA libraries (0.14 and later link libcudart
+    # and libnvrtc); built on the torch stable ABI, it supports torch 2.11 and later.
+    "torchcodec==0.13.0",
     "wandb==0.23.0",
     "pyzmq==27.0.1",
     "deepspeed==0.17.6",
@@ -62,6 +71,18 @@ dev = [
     "build",
     "pre-commit",
 ]
+# One per supported GPU architecture: the GPU code of torch, torchvision and ROCm.
+gfx90a = ["torch[device-gfx90a]", "torchvision[device-gfx90a]", "rocm-sdk-device-gfx90a==10.2.0"]
+gfx942 = ["torch[device-gfx942]", "torchvision[device-gfx942]", "rocm-sdk-device-gfx942==10.2.0"]
+gfx950 = ["torch[device-gfx950]", "torchvision[device-gfx950]", "rocm-sdk-device-gfx950==10.2.0"]
+gfx1030 = ["torch[device-gfx1030]", "torchvision[device-gfx1030]", "rocm-sdk-device-gfx1030==10.2.0"]
+gfx1100 = ["torch[device-gfx1100]", "torchvision[device-gfx1100]", "rocm-sdk-device-gfx1100==10.2.0"]
+gfx1101 = ["torch[device-gfx1101]", "torchvision[device-gfx1101]", "rocm-sdk-device-gfx1101==10.2.0"]
+gfx1102 = ["torch[device-gfx1102]", "torchvision[device-gfx1102]", "rocm-sdk-device-gfx1102==10.2.0"]
+gfx1150 = ["torch[device-gfx1150]", "torchvision[device-gfx1150]", "rocm-sdk-device-gfx1150==10.2.0"]
+gfx1151 = ["torch[device-gfx1151]", "torchvision[device-gfx1151]", "rocm-sdk-device-gfx1151==10.2.0"]
+gfx1200 = ["torch[device-gfx1200]", "torchvision[device-gfx1200]", "rocm-sdk-device-gfx1200==10.2.0"]
+gfx1201 = ["torch[device-gfx1201]", "torchvision[device-gfx1201]", "rocm-sdk-device-gfx1201==10.2.0"]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -72,12 +93,25 @@ required-environments = [
     "sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
-# ROCm 7.0 wheels: with the torch 2.10.0+rocm7.1 wheel, bf16 matmuls such as the
-# action head's torch.bmm spend ~0.5 s of host time per call in hipBLASLt.
 [tool.uv.sources]
-torch = [{ index = "pytorch-rocm7.0" }]
-torchvision = [{ index = "pytorch-rocm7.0" }]
-triton-rocm = [{ index = "pytorch-rocm7.0" }]
+torch = [{ index = "rocm-pytorch" }]
+torchvision = [{ index = "rocm-pytorch" }]
+triton = [{ index = "rocm-pytorch" }]
+rocm = [{ index = "rocm-sdk" }]
+rocm-sdk-core = [{ index = "rocm-sdk" }]
+rocm-sdk-libraries = [{ index = "rocm-sdk" }]
+rocm-bootstrap = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx90a = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx942 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx950 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1030 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1100 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1101 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1102 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1150 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1151 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1200 = [{ index = "rocm-sdk" }]
+rocm-sdk-device-gfx1201 = [{ index = "rocm-sdk" }]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "tests"]
@@ -124,7 +158,16 @@ split-on-trailing-comma = false
 lines-after-imports = 2
 section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
 
+# AMD's ROCm 10.2 PyTorch index holds only torch, its companion packages and
+# their per-architecture GPU packages (amd-torch-device-*), which torch pulls in
+# itself, so it is searched before PyPI rather than marked explicit.
 [[tool.uv.index]]
-name = "pytorch-rocm7.0"
-url = "https://download.pytorch.org/whl/rocm7.0"
+name = "rocm-pytorch"
+url = "https://stable.repo.amd.com/rocm/pytorch/whl-next/"
+
+# The ROCm SDK index also mirrors common PyPI packages; use it only for the
+# packages pinned to it above.
+[[tool.uv.index]]
+name = "rocm-sdk"
+url = "https://stable.repo.amd.com/rocm/whl-next/"
 explicit = true

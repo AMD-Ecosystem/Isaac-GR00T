@@ -5,7 +5,7 @@
 Isaac GR00T N1.7 is an open vision-language-action (VLA) model for generalized humanoid robot skills.
 The repo contains the model, training pipeline, evaluation harness, and deployment tooling.
 
-- **Language:** Python 3.10 (dGPU, Orin, AMD GPUs); Python 3.12 (Thor, DGX Spark — see deployment dir)
+- **Language:** Python 3.10 (dGPU, Orin); Python 3.12 (Thor, DGX Spark, AMD GPUs — see deployment dir)
 - **Package manager:** [uv](https://docs.astral.sh/uv/)
 - **Build system:** setuptools (see `pyproject.toml`)
 - **CI:** internal GitLab CI (`.gitlab-ci.yml` + includes under `ci/`, not shipped to the public GitHub EA repo); public GitHub Actions (`.github/workflows/`)
@@ -76,6 +76,6 @@ getting_started/    # User-facing guides and notebooks
 - **Jetson Orin:** CUDA 12.6 — install via `scripts/deployment/orin/install_deps.sh`, container via `scripts/deployment/orin/Dockerfile`
 - **Jetson Thor:** CUDA 13.0 — install via `scripts/deployment/thor/install_deps.sh`, container via `scripts/deployment/thor/Dockerfile`
 - **DGX Spark:** CUDA 13.0 — install via `scripts/deployment/spark/install_deps.sh`, container via `scripts/deployment/spark/Dockerfile`
-- **AMD GPUs:** ROCm 7.0 — install via `scripts/deployment/rocm/install_deps.sh`, container via `docker/Dockerfile.rocm`
+- **AMD GPUs:** ROCm 10.2 — install via `scripts/deployment/rocm/install_deps.sh`, container via `docker/Dockerfile.rocm`
 
 Each Jetson/Spark platform ships an `activate_*.sh` helper (`scripts/activate_orin.sh`, `scripts/activate_spark.sh`, `scripts/activate_thor.sh`) that exports platform-specific library paths; `scripts/activate_rocm.sh` sets `UV_NO_SYNC=1` so `uv run` keeps the ROCm environment. For dGPU, the standard `source .venv/bin/activate` is sufficient.

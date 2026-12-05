@@ -1,11 +1,13 @@
 # syntax=docker/dockerfile:1
-# GR00T Docker image for AMD GPUs (x86_64, ROCm 7.0)
+# GR00T Docker image for AMD GPUs (x86_64, ROCm 10.2)
 #
-# Dependencies come from scripts/deployment/rocm/ (PyTorch ROCm wheels); the
-# repo-root pyproject.toml / uv.lock (CUDA) are not used.
+# Dependencies come from scripts/deployment/rocm/ (AMD's ROCm PyTorch packages);
+# the repo-root pyproject.toml / uv.lock (CUDA) are not used. PyTorch's GPU code
+# is installed for GPU_ARCHS (one or more of the GPU extras in that pyproject),
+# or for the GPUs the build can see when GPU_ARCHS is empty.
 #
 # Build:
-#   docker build -f docker/Dockerfile.rocm -t gr00t-rocm .
+#   docker build -f docker/Dockerfile.rocm --build-arg GPU_ARCHS=gfx942 -t gr00t-rocm .
 #   # optional flash-attn (MI200/MI300/MI350), built for one GPU target:
 #   docker build -f docker/Dockerfile.rocm --build-arg GR00T_ROCM_FLASH_ATTN=1 \
 #       --build-arg GPU_ARCHS=gfx942 -t gr00t-rocm .
@@ -14,7 +16,7 @@
 #   docker run -it --rm --device=/dev/kfd --device=/dev/dri --group-add video \
 #       --ipc=host gr00t-rocm
 
-FROM rocm/dev-ubuntu-22.04:7.0
+FROM rocm/dev-ubuntu-24.04:10.2.0-full
 
 SHELL ["/bin/bash", "-c"]
 
@@ -30,9 +32,9 @@ apt-get install -y --no-install-recommends \
     git \
     git-lfs \
     curl \
-    python3.10 \
-    python3.10-venv \
-    python3.10-dev \
+    python3.12 \
+    python3.12-venv \
+    python3.12-dev \
     python-is-python3 \
     ffmpeg \
     libaio-dev \

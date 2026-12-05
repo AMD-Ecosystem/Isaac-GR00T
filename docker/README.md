@@ -39,10 +39,10 @@ docker run -it --rm --gpus all \
 
 ## AMD GPU Container (ROCm)
 
-The `gr00t-rocm` image is built from `docker/Dockerfile.rocm` (`rocm/dev-ubuntu-22.04:7.0` base) and installs the ROCm dependencies from `scripts/deployment/rocm/`. It needs the amdgpu driver on the host instead of the NVIDIA Container Toolkit:
+The `gr00t-rocm` image is built from `docker/Dockerfile.rocm` (`rocm/dev-ubuntu-24.04:10.2.0-full` base) and installs the ROCm dependencies from `scripts/deployment/rocm/`, with PyTorch's GPU code for the architectures in `GPU_ARCHS` (the GPUs the build can see if unset). It needs the amdgpu driver on the host instead of the NVIDIA Container Toolkit:
 
 ```bash
-bash docker/build.sh --profile=rocm
+bash docker/build.sh --profile=rocm --build-arg GPU_ARCHS=gfx942
 docker run -it --rm --device=/dev/kfd --device=/dev/dri --group-add video \
     --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
     gr00t-rocm

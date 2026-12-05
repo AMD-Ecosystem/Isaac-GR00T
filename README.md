@@ -216,9 +216,9 @@ See the [Orin setup guide](scripts/deployment/README.md#jetson-orin-setup) for D
 </details>
 
 <details>
-<summary><strong>AMD GPUs (ROCm)</strong> (x86_64, ROCm 7.0)</summary>
+<summary><strong>AMD GPUs (ROCm)</strong> (x86_64, ROCm 10.2)</summary>
 
-Requires the amdgpu driver; PyTorch's ROCm wheels bundle the ROCm runtime. The installer uses the dependency stack in `scripts/deployment/rocm/` (PyTorch 2.10.0 for ROCm 7.0) and installs FFmpeg:
+Requires the amdgpu driver; the ROCm runtime comes from AMD's Python packages. The installer uses the dependency stack in `scripts/deployment/rocm/` (PyTorch 2.15.0 for ROCm 10.2, Python 3.12), installs PyTorch's GPU code for the GPUs it finds (set `GPU_ARCHS`, for example `GPU_ARCHS=gfx942`, to choose), and installs FFmpeg:
 
 ```bash
 bash scripts/deployment/rocm/install_deps.sh
@@ -228,7 +228,7 @@ source scripts/activate_rocm.sh
 
 `activate_rocm.sh` sets `UV_NO_SYNC=1`, so the `uv run` commands in this README use the ROCm environment instead of syncing the repo-root (CUDA) lock over it. The exception is the `scripts/lerobot_conversion` sub-project (used by the [SO100 example](examples/SO100/README.md)), which has its own environment and needs `UV_NO_SYNC` unset so that uv installs its dependencies: `env -u UV_NO_SYNC uv run --project scripts/lerobot_conversion ...`.
 
-- **Attention:** the VLM backbone uses PyTorch SDPA by default. To build flash-attn's ROCm backend for MI200/MI300/MI350 (gfx90a, gfx942, gfx950; needs a ROCm toolkit with `hipcc` under `ROCM_HOME` or `/opt/rocm`), run `GR00T_ROCM_FLASH_ATTN=1 bash scripts/deployment/rocm/install_deps.sh`.
+- **Attention:** the VLM backbone uses PyTorch SDPA by default. To build flash-attn's ROCm backend for MI200/MI300/MI350 (gfx90a, gfx942, gfx950; needs a ROCm 10.2 toolkit with `hipcc` under `ROCM_HOME` or `/opt/rocm`), run `GR00T_ROCM_FLASH_ATTN=1 bash scripts/deployment/rocm/install_deps.sh`.
 - **TensorRT** is not available on ROCm; use the PyTorch inference paths (eager or `torch.compile`).
 - **Simulation:** LIBERO (MuJoCo/EGL) and SimplerEnv (SAPIEN/Vulkan) use Mesa; install `libegl1 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers` (the ROCm Dockerfile installs the same packages). GPU rendering needs a Radeon GPU. Instinct GPUs have no graphics pipeline, so EGL there can only use Mesa's software device, and MuJoCo does not select it by default: it picks a GPU EGL device, which fails with `can't create a graphics context on a compute chip`. SimplerEnv's SAPIEN Vulkan renderer cannot start on Instinct GPUs: Mesa's RADV driver finds no device there, and its software driver (lavapipe) lacks the `VK_KHR_external_semaphore_fd` extension SAPIEN requires.
 
