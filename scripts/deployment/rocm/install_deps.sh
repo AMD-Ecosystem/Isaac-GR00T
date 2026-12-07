@@ -130,6 +130,19 @@ if [ "${GR00T_ROCM_FLASH_ATTN:-0}" = "1" ]; then
         rm -rf "$FLASH_ATTN_SRC"
         git clone --depth 1 --branch v2.8.3 --recurse-submodules --shallow-submodules \
             https://github.com/Dao-AILab/flash-attention.git "$FLASH_ATTN_SRC"
+        # v2.8.3 compiles its ROCm sources as C++17; PyTorch 2.15's headers need C++20.
+        "$VENV_PYTHON" - "$FLASH_ATTN_SRC/setup.py" <<'EOF'
+import sys
+
+path = sys.argv[1]
+lines = open(path).read().split("\n")
+for old in ('        cc_flag += ["-O3","-std=c++17",',
+            '            "cxx": ["-O3", "-std=c++17"] + generator_flag,'):
+    if lines.count(old) != 1:
+        sys.exit(f"ERROR: expected exactly one line {old.strip()!r} in {path}")
+    lines[lines.index(old)] = old.replace("-std=c++17", "-std=c++20")
+open(path, "w").write("\n".join(lines))
+EOF
         (cd "$FLASH_ATTN_SRC" && "$VENV_PYTHON" -m pip wheel --no-build-isolation --no-deps -w dist .)
         BUILT_WHL=$(find "$FLASH_ATTN_SRC/dist" -name 'flash_attn-*.whl' -print -quit)
         uv pip install --python "$VENV_PYTHON" --force-reinstall --no-deps "$BUILT_WHL"
