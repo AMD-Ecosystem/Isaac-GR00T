@@ -17,7 +17,8 @@ mkdir -p $LIBERO_UV_ENV
 uv venv $LIBERO_UV_ENV/.venv --python 3.10
 source $LIBERO_UV_ENV/.venv/bin/activate
 # uv pip install gymnasium==1.2.0 # -> 2.9.1 -> 
-uv pip install --requirements $LIBERO_REPO/requirements.txt
+# robosuite 1.4.0 cannot build environments with mujoco >= 3.10 (mj_fullM signature change)
+uv pip install --requirements $LIBERO_REPO/requirements.txt "mujoco<3.10"
 uv pip install -e $LIBERO_REPO --config-settings editable_mode=compat
 uv pip install --editable $PROJECT_REPO --no-deps
 uv pip install torch==2.5.1 torchvision==0.20.1 pydantic av tianshou==0.5.1 tyro pandas dm_tree einops==0.8.1 albumentations==1.4.18 zmq
